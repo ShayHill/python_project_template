@@ -4,13 +4,11 @@
 :created: 2025-10-05
 """
 
-from __future__ import annotations
-
-from typing import Any
+import pytest
 
 
 def pytest_assertrepr_compare(
-    config: Any, op: str, left: str, right: str
+    config: pytest.Config, op: str, left: str, right: str
 ) -> list[str] | None:
     """See full error diffs"""
     del config

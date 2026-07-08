@@ -24,13 +24,14 @@ dependencies = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.9.4,<0.10.0"]
+requires = ["uv_build>=0.11.25,<0.12.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
     "commitizen>=4.16.4",
     "pre-commit>=4.6.0",
+    "pytest>=9.1.1",
 ]
 
 
@@ -54,6 +55,7 @@ log_cli = true
 
 
 [tool.ruff]
+target-version = "py311"
 exclude = ["typings", ".venv"]
 [tool.ruff.lint.pydocstyle]
 convention = "pep257"
@@ -67,24 +69,29 @@ convention = "pep257"
 
 [tool.ruff.format]
 docstring-code-line-length = 88
+skip-magic-trailing-comma = true
+
+[tool.ruff.lint.isort]
+# keep isort consistent with format.skip-magic-trailing-comma
+split-on-trailing-comma = false
 
 [tool.ruff.lint]
-
 select = ["ALL"]
-
+# only auto-fix __all__ sorting (RUF022) and import sorting (I)
+fixable = ["RUF022", "I"]
 ignore = [
-    "PLR",  # magic values
-    "COM",  # trailing commas
-    "ANN",  # forbid Any
-    "S",    # warnings about pickle, random, etc.
-    "N",    # names
-    "B019", # memory leak warning for lru_cache
-    "D4",   # first line should end with a period, etc.
+    "COM812",  # trailing comma missing (does not agree with Black)
+    "D203",    # 1 blank line before class docstring (incompatible with D211)
+    "D213",    # multi-line summary second line (incompatible with D212)
+    "ISC003",  # explicitly concatenated string should be implicit
+    "FLY",     # Use f-string instead of ...
+    "S311",    # Standard pseudo-random generators are not suitable for security/cryptographic purposes
+    "S301",    # don't use pickle
 ]
 
 
 [tool.pyright]
-include = ["src"]
+include = ["src", "tests"]
 exclude = ["**/__pycache__.py"]
 ignore = ["typings", ".venv"]
 
@@ -101,3 +108,6 @@ reportUnusedCallResult = true
 
 venvPath = "."
 venv = "./.venv"
+
+[[tool.pyright.executionEnvironments]]
+root = "tests"
