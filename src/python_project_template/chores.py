@@ -15,11 +15,9 @@ def initialize_git(user: UserInput) -> None:
 
     def git_run(cmd: list[str]) -> None:
         cmd = [paths.GIT, *cmd]
-        _ = subprocess.run(cmd, cwd=user.project_root, check=True)
+        _ = subprocess.run(cmd, cwd=user.project_root, check=True)  # noqa: S603
 
     git_run(["init"])
     git_run(["checkout", "-b", "dev"])
     git_run(["add", "README.md"])
     git_run(["commit", "-m", "Initial commit"])
-
-

@@ -33,12 +33,14 @@ uv sync
 """
 
 from __future__ import annotations
-import re
+
 import datetime
+import re
 import subprocess
 
 from python_project_template import chores, paths, project_files
 from python_project_template.project_files import select_snippet
+from python_project_template.timezone import LOCAL_TZ
 from python_project_template.user_input import UserInput
 
 MIT_URL = (
@@ -54,17 +56,17 @@ def _init_project(user: UserInput) -> None:
         "uv", "init", "--lib",
         user.project_name,
         "--description", user.project_description,
-        "--python", f"3.{user.python_min_version}",
+        "--python", f"3.{user.py_min_version}",
     ]
     # fmt: on
-    _ = subprocess.run(init_cmd, cwd=paths.MY_PROJECTS_DIR, check=True)
+    _ = subprocess.run(init_cmd, cwd=paths.MY_PROJECTS_DIR, check=True)  # noqa: S603
     for dep in user.deps:
         dep_cmd = ["uv", "add", dep]
-        _ = subprocess.run(dep_cmd, cwd=user.project_root, check=True)
+        _ = subprocess.run(dep_cmd, cwd=user.project_root, check=True)  # noqa: S603
 
     for dep in user.dev_deps:
         dep_cmd = ["uv", "add", dep, "--dev"]
-        _ = subprocess.run(dep_cmd, cwd=user.project_root, check=True)
+        _ = subprocess.run(dep_cmd, cwd=user.project_root, check=True)  # noqa: S603
 
 
 def _add_tool_config_to_pyproject(user: UserInput) -> None:
@@ -73,12 +75,12 @@ def _add_tool_config_to_pyproject(user: UserInput) -> None:
 
     commitizen = select_snippet(paths.SNIPPETS_DIR / "toml.snippets", "cz")
     pyright = select_snippet(
-        toml_snippets, "pyright", {r"\$1": user.python_min_version, r"\$2": ""}
+        toml_snippets, "pyright", {r"\$1": user.py_min_version, r"\$2": ""}
     ).replace('venv = "./venv"', 'venv = "./.venv"')
     isort = select_snippet(paths.SNIPPETS_DIR / "toml.snippets", "isort")
     pytest = select_snippet(paths.SNIPPETS_DIR / "toml.snippets", "pytest")
     ruff = select_snippet(
-        paths.SNIPPETS_DIR / "toml.snippets", "ruff", {r"\$1": user.python_min_version}
+        paths.SNIPPETS_DIR / "toml.snippets", "ruff", {r"\$1": user.py_min_version}
     )
 
     with (user.project_root / "pyproject.toml").open("a") as f:
@@ -103,17 +105,17 @@ def _add_license_to_pyproject(user: UserInput) -> None:
 
     # Add the LICENSE file
     license_path = user.project_root / "LICENSE"
-    year = datetime.datetime.now().year
+    year = datetime.datetime.now(LOCAL_TZ).year
     cmd = ["curl", "-s", MIT_URL, "-o", str(license_path)]
-    _ = subprocess.run(cmd, check=True)
+    _ = subprocess.run(cmd, check=True)  # noqa: S603
 
-    with open(license_path, "r", encoding="utf-8") as file:
+    with license_path.open(encoding="utf-8") as file:
         license_text = file.read()
     # remove instructions between --- ... ---
     license_text = re.sub(r"---.*?---", "", license_text, flags=re.DOTALL).strip()
     license_text = license_text.replace("[year]", str(year))
     license_text = license_text.replace("[fullname]", "Shay Hill")
-    with open(license_path, "w", encoding="utf-8") as file:
+    with license_path.open("w", encoding="utf-8") as file:
         _ = file.write(license_text)
 
 
@@ -128,10 +130,9 @@ def _add_classifiers_to_pyproject(user: UserInput) -> None:
         "License :: OSI Approved :: MIT License",
         "Programming Language :: Python :: 3",
     ]
-    for version in range(
-        int(user.python_min_version), int(user.python_max_version) + 1
-    ):
-        classifiers.append(f"Programming Language :: Python :: 3.{version}")
+
+    vs = range(int(user.py_min_version), int(user.python_max_version) + 1)
+    classifiers.extend(f"Programming Language :: Python :: 3.{v}" for v in vs)
     classifiers.append("Typing :: Typed")
     classifier_block = (
         "classifiers = [\n" + "".join(f'    "{c}",\n' for c in classifiers) + "]\n"
@@ -152,12 +153,9 @@ def _update_pre_commit(user: UserInput) -> None:
     scripts = user.project_root / ".venv" / "Scripts"
     pre_commit = scripts / "pre-commit.exe"
 
-    cmds = [
-        f"{pre_commit} autoupdate",
-        f"{pre_commit} run -a",
-    ]
+    cmds = [f"{pre_commit} autoupdate", f"{pre_commit} run -a"]
     for cmd in cmds:
-        _ = subprocess.run(cmd.split(" "), cwd=user.project_root, check=True)
+        _ = subprocess.run(cmd.split(" "), cwd=user.project_root, check=True)  # noqa: S603
 
 
 def build_project() -> None:
@@ -180,7 +178,7 @@ def build_project() -> None:
     chores.initialize_git(user)
     _update_pre_commit(user)
     tag_cmd = ["git", "tag", "-a", "0.1.0", "-m", '"0.1.0"']
-    _ = subprocess.run(tag_cmd, cwd=user.project_root, check=True)
+    _ = subprocess.run(tag_cmd, cwd=user.project_root, check=True)  # noqa: S603
 
 
 if __name__ == "__main__":

@@ -41,7 +41,7 @@ def format_dependencies(deps_: list[str]) -> str:
 def write_pre_commit_config(user: UserInput) -> None:
     """Write a pre-commit configuration file."""
     yaml_snippets = paths.SNIPPETS_DIR / "yaml.snippets"
-    subs = {r"\$1": str(user.python_min_version), r"\$2": str(user.python_min_version)}
+    subs = {r"\$1": str(user.py_min_version), r"\$2": str(user.py_min_version)}
     with (user.project_root / ".pre-commit-config.yaml").open("w") as f:
         _ = f.write(select_snippet(yaml_snippets, "pre-commit-config", subs))
 
@@ -115,5 +115,3 @@ def write_readme(user: UserInput) -> None:
     _ = (user.project_root / "README.md").write_text(
         "# " + str(user.project_name) + "\n\n" + user.project_description + "\n"
     )
-
-

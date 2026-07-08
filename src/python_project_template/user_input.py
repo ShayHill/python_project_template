@@ -6,14 +6,12 @@
 
 import datetime
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from python_project_template import paths
 from python_project_template.latest_python_version import get_latest_python_version
+from python_project_template.timezone import LOCAL_TZ
 
 _DEFAULT_DEV_DEPS = ["commitizen", "pre-commit", "pytest"]
-
-_CENTRAL_TZ = ZoneInfo("US/CENTRAL")
 
 
 class UserInput:
@@ -23,10 +21,8 @@ class UserInput:
         """Initialize the user input with project details."""
         self.project_name = input("Project name: ")
         self.project_description = input("Project description: ")
-        self.python_min_version = input("Minimum Python version (only the n in 3.n): ")
-        self._python_max_version = input(
-            "Maximum Python version (blank to use current): "
-        )
+        self.py_min_version = input("Minimum Python version (only the n in 3.n): ")
+        self._py_max_version = input("Maximum Python version (blank to use current): ")
 
         deps_user_input = input("Dependencies (comma-separated): ")
         self.deps = (
@@ -41,7 +37,7 @@ class UserInput:
             if dev_deps_user_input
             else _DEFAULT_DEV_DEPS
         )
-        self.creation_date = datetime.datetime.now(_CENTRAL_TZ).strftime("%Y-%m-%d")
+        self.creation_date = datetime.datetime.now(LOCAL_TZ).strftime("%Y-%m-%d")
 
     @property
     def project_root(self) -> Path:
@@ -51,18 +47,16 @@ class UserInput:
     @property
     def requires_python(self) -> str:
         """Return the requires_python string based on user input."""
-        if self._python_max_version:
+        if self._py_max_version:
             # assume constrained to a range
-            return (
-                f">=3.{self.python_min_version},<3.{int(self._python_max_version) + 1}"
-            )
+            return f">=3.{self.py_min_version},<3.{int(self._py_max_version) + 1}"
         # assume current version is ok
-        return f">=3.{self.python_min_version}"
+        return f">=3.{self.py_min_version}"
 
     @property
     def python_max_version(self) -> str:
         """Return the maximum Python version."""
-        return self._python_max_version or str(get_latest_python_version()[1])
+        return self._py_max_version or str(get_latest_python_version()[1])
 
     @property
     def init_text_template(self) -> str:

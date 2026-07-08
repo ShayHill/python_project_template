@@ -21,7 +21,8 @@ def get_latest_python_version() -> tuple[int, int, int]:
     versions = filter(None, (_RE_VERSION.match(r.get("name", "")) for r in releases))
     try:
         maj, min_, patch = max(tuple(map(int, v.groups())) for v in versions)
-        return maj, min_, patch
-    except ValueError:
+    except ValueError as e:
         msg = "No stable Python release found."
-        raise RuntimeError(msg)
+        raise RuntimeError(msg) from e
+    else:
+        return maj, min_, patch
