@@ -5,13 +5,15 @@
 """
 
 import datetime
-import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from python_project_template import paths
 from python_project_template.latest_python_version import get_latest_python_version
 
-_DEFAULT_DEV_DEPS = ["commitizen", "pre-commit", "pytest", "ruff"]
+_DEFAULT_DEV_DEPS = ["commitizen", "pre-commit", "pytest"]
+
+_CENTRAL_TZ = ZoneInfo("US/CENTRAL")
 
 
 class UserInput:
@@ -39,7 +41,7 @@ class UserInput:
             if dev_deps_user_input
             else _DEFAULT_DEV_DEPS
         )
-        self.creation_date = datetime.datetime.now().strftime("%Y-%m-%d")
+        self.creation_date = datetime.datetime.now(_CENTRAL_TZ).strftime("%Y-%m-%d")
 
     @property
     def project_root(self) -> Path:
