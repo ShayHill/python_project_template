@@ -46,6 +46,7 @@ MIT_URL = (
     + "choosealicense.com/gh-pages/_licenses/mit.txt"
 )
 
+
 def _init_project(user: UserInput) -> None:
     """Initialize a new project using the `uv` package."""
     # fmt: off
@@ -76,7 +77,9 @@ def _add_tool_config_to_pyproject(user: UserInput) -> None:
     ).replace('venv = "./venv"', 'venv = "./.venv"')
     isort = select_snippet(paths.SNIPPETS_DIR / "toml.snippets", "isort")
     pytest = select_snippet(paths.SNIPPETS_DIR / "toml.snippets", "pytest")
-    ruff = select_snippet(paths.SNIPPETS_DIR / "toml.snippets", "ruff")
+    ruff = select_snippet(
+        paths.SNIPPETS_DIR / "toml.snippets", "ruff", {r"\$1": user.python_min_version}
+    )
 
     with (user.project_root / "pyproject.toml").open("a") as f:
         _ = f.write("\n\n")
@@ -107,11 +110,12 @@ def _add_license_to_pyproject(user: UserInput) -> None:
     with open(license_path, "r", encoding="utf-8") as file:
         license_text = file.read()
     # remove instructions between --- ... ---
-    license_text = re.sub(r'---.*?---', '', license_text, flags=re.DOTALL).strip()
+    license_text = re.sub(r"---.*?---", "", license_text, flags=re.DOTALL).strip()
     license_text = license_text.replace("[year]", str(year))
     license_text = license_text.replace("[fullname]", "Shay Hill")
     with open(license_path, "w", encoding="utf-8") as file:
         _ = file.write(license_text)
+
 
 def _add_classifiers_to_pyproject(user: UserInput) -> None:
     """Add classifiers to pyproject.toml."""
@@ -124,13 +128,13 @@ def _add_classifiers_to_pyproject(user: UserInput) -> None:
         "License :: OSI Approved :: MIT License",
         "Programming Language :: Python :: 3",
     ]
-    for version in range(int(user.python_min_version), int(user.python_max_version) + 1):
+    for version in range(
+        int(user.python_min_version), int(user.python_max_version) + 1
+    ):
         classifiers.append(f"Programming Language :: Python :: 3.{version}")
     classifiers.append("Typing :: Typed")
     classifier_block = (
-        "classifiers = [\n"
-        + "".join(f'    "{c}",\n' for c in classifiers)
-        + "]\n"
+        "classifiers = [\n" + "".join(f'    "{c}",\n' for c in classifiers) + "]\n"
     )
     for i, line in enumerate(lines):
         if line.startswith("requires-python"):
@@ -141,6 +145,7 @@ def _add_classifiers_to_pyproject(user: UserInput) -> None:
         raise ValueError(msg)
     with pyproject.open("w") as f:
         f.writelines(lines)
+
 
 def _update_pre_commit(user: UserInput) -> None:
     """Run pre-commit autoupdate and run all hooks."""
@@ -176,6 +181,7 @@ def build_project() -> None:
     _update_pre_commit(user)
     tag_cmd = ["git", "tag", "-a", "0.1.0", "-m", '"0.1.0"']
     _ = subprocess.run(tag_cmd, cwd=user.project_root, check=True)
+
 
 if __name__ == "__main__":
     build_project()
