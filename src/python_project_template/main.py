@@ -63,10 +63,11 @@ def _init_project(user: UserInput) -> None:
     for dep in user.deps:
         dep_cmd = ["uv", "add", dep]
         _ = subprocess.run(dep_cmd, cwd=user.project_root, check=True)  # noqa: S603
-
     for dep in user.dev_deps:
         dep_cmd = ["uv", "add", dep, "--dev"]
         _ = subprocess.run(dep_cmd, cwd=user.project_root, check=True)  # noqa: S603
+    pin_cmd = ["uv", "python", "pin", f"3.{user.py_min_version}"]
+    _ = subprocess.run(pin_cmd, cwd=user.project_root, check=True)  # noqa: S603
 
 
 def _add_tool_config_to_pyproject(user: UserInput) -> None:
