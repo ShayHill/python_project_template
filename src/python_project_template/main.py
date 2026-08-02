@@ -97,6 +97,7 @@ def _add_license_to_pyproject(user: UserInput) -> None:
     for i, line in enumerate(lines):
         if 'readme = "README.md"' in line:
             lines.insert(i + 1, 'license = "MIT"\n')
+            lines.insert(i + 1, 'license-files = ["LICENSE"]\n')
             break
     else:
         msg = "Could not find the readme line in pyproject.toml"
@@ -128,7 +129,6 @@ def _add_classifiers_to_pyproject(user: UserInput) -> None:
     classifiers = [
         "Development Status :: 2 - Pre-Alpha",
         "Intended Audience :: Developers",
-        "License :: OSI Approved :: MIT License",
         "Programming Language :: Python :: 3",
     ]
 
