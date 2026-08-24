@@ -3,15 +3,14 @@ name = "python-project-template"
 version = "0.1.0"
 description = "my standard Python project template"
 readme = "README.md"
-license = "MIT"
+license = "LicenseRef-Proprietary"
 authors = [
     { name = "Shay Hill", email = "shay_public@hotmail.com" }
 ]
 requires-python = ">=3.11"
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
+    "Private :: Do Not Upload to PyPI",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -88,6 +87,7 @@ ignore = [
     "FLY",     # Use f-string instead of ...
     "S311",    # Standard pseudo-random generators are not suitable for security/cryptographic purposes
     "S301",    # don't use pickle
+    "CPY001",  # copyrite notice should be present in each file
 ]
 
 
@@ -112,3 +112,4 @@ venv = "./.venv"
 
 [[tool.pyright.executionEnvironments]]
 root = "tests"
+extraPaths = ["."]
