@@ -1,6 +1,6 @@
 [project]
 name = "python-project-template"
-version = "0.1.0"
+version = "0.2.0"
 description = "my standard Python project template"
 readme = "README.md"
 license = "LicenseRef-Proprietary"
@@ -16,6 +16,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Typing :: Typed",
 ]
 dependencies = [
@@ -24,14 +25,14 @@ dependencies = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.11.25,<0.12.0"]
+requires = ["uv_build>=0.12.19,<0.13.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "commitizen>=4.16.4",
-    "pre-commit>=4.6.0",
-    "pytest>=9.1.1",
+    "commitizen>=4.21.3",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
 ]
 
 
@@ -112,4 +113,3 @@ venv = "./.venv"
 
 [[tool.pyright.executionEnvironments]]
 root = "tests"
-extraPaths = ["."]
